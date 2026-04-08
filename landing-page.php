@@ -116,6 +116,42 @@ function edit(){
     }
 }
 
+$sql = "SELECT * FROM transaksi";
+$result = $db->query($sql);
+
+$data_transaksi = [];
+while ($row = $result->fetch_assoc()) {
+    $data_transaksi[] = $row;
+}
+
+
+$laporan = laporanBulanan($data_transaksi);
+
+function laporanBulanan($data){
+    $hasil = [];
+
+    foreach($data as $row){
+        $bulan = substr($row['tanggal'], 0, 7);
+
+      
+        if(!isset($hasil[$bulan])){
+            $hasil[$bulan] = [
+                "pemasukan" => 0,
+                "pengeluaran" => 0
+            ];
+        }
+
+        if($row['jenis'] == 'pemasukan'){
+            $hasil[$bulan]['pemasukan'] += $row['jumlah'];
+        } else {
+            $hasil[$bulan]['pengeluaran'] += $row['jumlah'];
+        }
+    }
+
+    return $hasil;
+}
+
+
      
 
 ?>
@@ -138,6 +174,7 @@ function edit(){
                 <div class="#data2"><a href="#transaksi">transaksi</a></div>
                 <div class="#data3"><a href="#daftar-transaksi">daftar transaksi</a></div>
                 <div class="#data4"><a href="#delate">delate</a></div>
+                <div class="#data5"><a href="#bulanan">laporan bulanan</a></div>
             </div>
         </div>
     </header>
@@ -242,8 +279,35 @@ function edit(){
         </div>
     </section>
 
+   <div class="bulanan" id="bulanan">
+    <h2>Laporan Bulanan</h2>
 
-
+    <?php if(!empty($laporan)): ?>
+        <table border="1" cellpadding="10" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Bulan</th>
+                    <th>Pemasukan</th>
+                    <th>Pengeluaran</th>
+                    <th>Saldo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach($laporan as $bulan => $data): ?>
+                    <tr>
+                        <td><?= $bulan ?></td>
+                        <td>Rp <?= number_format($data['pemasukan'], 0, ',', '.') ?></td>
+                        <td>Rp <?= number_format($data['pengeluaran'], 0, ',', '.') ?></td>
+                        <td>
+                            Rp <?= number_format($data['pemasukan'] - $data['pengeluaran'], 0, ',', '.') ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php else: ?>
+        <p>Tidak ada data</p>
+    <?php endif; ?>
     </div>
 </body>
 </html> 
